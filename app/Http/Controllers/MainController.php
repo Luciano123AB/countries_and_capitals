@@ -35,11 +35,19 @@ class MainController extends Controller
 
         //Get total questions:
         $total_questions = intval($request->input("total_questions"));
-
         //Prepare all the quiz structure:
         $quiz = $this->prepareQuiz($total_questions);
 
-        dd($quiz);
+        //Store the quiz in session:
+        session()->put([
+            "quiz" => $quiz,
+            "total_questions" => $total_questions,
+            "current_question" => 1,
+            "correct_answers" => 0,
+            "wrong_answers" => 0
+        ]);
+
+        return redirect()->route("game");
     }
 
     private function prepareQuiz($total_questions) {
@@ -75,5 +83,23 @@ class MainController extends Controller
         }
 
         return $questions;
+    }
+
+    public function game(): View {
+
+        $quiz = session("quiz");
+        $total_questions = session("total_questions");
+        $current_question = session("current_question") - 1;
+        //Prepare answers to show in view:
+        $answers = $quiz[$current_question]["wrong_answers"];
+        $answers[] = $quiz[$current_question]["correct_answer"];
+        shuffle($answers);
+
+        return view("game")->with([
+            "country" => $quiz[$current_question]["country"],
+            "totalQuestions" => $total_questions,
+            "currentQuestion" => $current_question,
+            "answers" => $answers
+        ]);
     }
 }
