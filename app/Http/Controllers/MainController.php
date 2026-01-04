@@ -146,4 +146,26 @@ class MainController extends Controller
 
         return view("answer_result")->with($data);
     }
+
+    public function nextQuestion() {
+        $current_question = session("current_question");
+        $total_questions = session("total_questions");
+
+        //Check if the game is over:
+        if ($current_question < $total_questions) {
+            $current_question++;
+            session()->put("current_question", $current_question);
+
+            return redirect()->route("game");
+        } else {
+            //Game over:
+            return redirect()->route("show_results");
+        }
+    }
+
+    public function showResults(): View {
+        echo "Mostrar resultados finais.";
+
+        dd(session()->all());
+    }
 }
